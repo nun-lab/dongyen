@@ -53,14 +53,14 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webk
 .vn{background:#da251d;position:relative}
 .vn::after{content:"★";position:absolute;inset:0;color:#ffcd00;font-size:11px;line-height:15px;text-align:center}
 .jp{background:#fff radial-gradient(circle,#bc002d 0 4px,transparent 4.5px);box-shadow:0 0 0 1px #ddd inset}
-.expr{text-align:right;font-size:13px;color:var(--sub);min-height:18px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-.amt{text-align:right;font-weight:800;font-size:clamp(30px,9vw,40px);line-height:1.1;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.expr{text-align:right;font-size:13px;line-height:18px;color:var(--sub);height:18px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden}
+.amt{text-align:right;font-weight:800;font-size:clamp(30px,9vw,40px);line-height:calc(clamp(30px,9vw,40px)*1.15);height:calc(clamp(30px,9vw,40px)*1.15);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden}
 .amt small,.res small{font-size:.45em;margin-left:3px;color:var(--sub);font-weight:700}
 .mid{display:flex;align-items:center;gap:10px;margin:6px 0}
 .mid hr{flex:1;border:0;border-top:1px dashed var(--line);margin:0}
 .swap{width:40px;height:40px;border-radius:50%;border:0;background:var(--teal);color:#fff;font-size:18px;box-shadow:0 4px 10px -4px var(--teal)}
 .swap:active{transform:rotate(180deg);transition:transform .25s}
-.res{text-align:right;font-weight:800;font-size:clamp(36px,11vw,52px);line-height:1.05;color:var(--red);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.res{text-align:right;font-weight:800;font-size:clamp(36px,11vw,52px);line-height:calc(clamp(36px,11vw,52px)*1.1);height:calc(clamp(36px,11vw,52px)*1.1);color:var(--red);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden}
 .foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px}
 .tip{font-size:12.5px;color:var(--sub);line-height:1.3}
 .chgbtn{flex:none;display:flex;align-items:center;gap:5px;border:1.5px solid var(--teal);background:color-mix(in srgb,var(--teal) 10%,var(--card));color:var(--teal);border-radius:999px;padding:7px 13px;font-weight:800;font-size:14px;white-space:nowrap}
@@ -86,8 +86,10 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webk
 .paygrid .undo{grid-column:span 3;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-weight:700;font-size:14px;color:var(--sub)}
 .cres{margin-top:12px;background:color-mix(in srgb,var(--teal) 12%,var(--card));border-radius:16px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px}
 .cres .lb{font-weight:800;color:var(--teal);white-space:nowrap}
-.cres .r{text-align:right}
-.cres .big2{font-size:clamp(30px,9.5vw,42px);font-weight:800;line-height:1.1;color:var(--teal);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.cres .r{text-align:right;flex:1;min-width:0}
+.cres .big2{display:block;font-size:clamp(30px,9.5vw,42px);font-weight:800;line-height:calc(clamp(30px,9.5vw,42px)*1.15);height:calc(clamp(30px,9.5vw,42px)*1.15);color:var(--teal);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden}
+.cres .sm{display:block}
+.line b{white-space:nowrap}
 .cres .big2 small{font-size:.45em;margin-left:3px}
 .cres .sm{font-size:14px;color:var(--sub);font-weight:700}
 .cres.short{background:color-mix(in srgb,var(--red) 12%,var(--card))}
@@ -351,14 +353,19 @@ document.addEventListener('keydown',e=>{if(!$('chg').hidden){if(e.key==='Escape'
   const m={Backspace:'back','+':'plus',Escape:'clear',Enter:'eq','=':'eq'};if(/^\d$/.test(e.key))key(e.key);else if(m[e.key]){e.preventDefault();key(m[e.key])}});
 $('swap').addEventListener('click',()=>{const t=total();const v=mode==='vnd'?t/rate:t*rate;mode=mode==='vnd'?'jpy':'vnd';terms=[];cur=t?String(mode==='vnd'?Math.round(v/100)*100:Math.round(v)):'';
   const v1='<span class="flag vn"></span>ドン',j1='<span class="flag jp"></span>円';$('fromC').innerHTML=mode==='vnd'?v1:j1;$('toC').innerHTML=mode==='vnd'?j1:v1;render()});
+/* 1行に収まるまで文字を小さくする（CSS の大きさから始めて、min px まで） */
+function fit(el,min){el.style.fontSize='';let fs=parseFloat(getComputedStyle(el).fontSize);while(el.scrollWidth>el.clientWidth+1&&fs>min){fs-=1;el.style.fontSize=fs+'px'}}
 function render(){
   const t=total(),u=mode==='vnd'?'ドン':'円',u2=mode==='vnd'?'円':'ドン';
-  $('expr').textContent=terms.length?terms.map(fmt).join(' + ')+' +':'';
   $('amt').innerHTML=(cur||terms.length?fmt(cur?+cur:0):'0')+`<small>${u}</small>`;
   if(terms.length&&!cur)$('amt').innerHTML=`<small style="margin:0 6px 0 0">合計</small>${fmt(t)}<small>${u}</small>`;
-  else if(terms.length)$('expr').textContent+=' '+fmt(+cur)+' = '+fmt(t);
   const out=mode==='vnd'?t/rate:t*rate;
   $('res').innerHTML=fmt(out)+`<small>${u2}</small>`;
+  fit($('amt'),16);fit($('res'),18);
+  /* 計算式：長くなったら文字を小さく、それでも入らなければ古い項から「…」で省く */
+  const ex=$('expr'),parts=terms.map(fmt),end=terms.length?(cur?' + '+fmt(+cur)+' = '+fmt(t):' +'):'';
+  ex.textContent=parts.join(' + ')+end;fit(ex,10);
+  while(parts.length>1&&ex.scrollWidth>ex.clientWidth+1){parts.shift();ex.textContent='… + '+parts.join(' + ')+end}
   $('rateShow').textContent=String(rate);
   $('tip').textContent=`暗算：0を3つ取って ×${(1000/rate).toFixed(1)} で円`;
   notes(mode==='vnd'?t:out);
@@ -366,7 +373,7 @@ function render(){
 function notes(vnd){
   let left=Math.ceil(vnd/1000)*1000;const rows=[];
   for(const n of NOTES){const k=Math.floor(left/n.v);if(k){rows.push([n,k]);left-=k*n.v}}
-  $('strip').innerHTML=rows.length?rows.map(([n,k])=>`<div class="mn" style="--c:${n.c};--c2:${n.c2}"><span>${(n.v/1000)+'k'}</span><em>×${k}</em></div>`).join(''):'<span class="hint">金額を入れると、出すお札がここに並びます</span>';
+  $('strip').innerHTML=rows.length?rows.map(([n,k])=>`<div class="mn" style="--c:${n.c};--c2:${n.c2}"><span>${(n.v/1000)+'k'}</span><em>×${fmt(k)}</em></div>`).join(''):'<span class="hint">金額を入れると、出すお札がここに並びます</span>';
 }
 
 /* ---------- change (おつり) ---------- */
@@ -383,10 +390,10 @@ function renderChg(){
   $('payUndo').disabled=!paid.length;
   const r=$('cRes');$('cNotes').innerHTML='';
   if(!p||!s){r.className='cres wait';r.textContent=p?'↑ 出したお札を選ぶと、おつりが出ます':'代金が0です。電卓で金額を入れてから開いてください';return}
-  if(s<p){r.className='cres short';r.innerHTML=`<span class="lb">足りません</span><span class="r"><span class="big2">あと${fmt(p-s)}<small>ドン</small></span></span>`;return}
+  if(s<p){r.className='cres short';r.innerHTML=`<span class="lb">足りません</span><span class="r"><span class="big2">あと${fmt(p-s)}<small>ドン</small></span></span>`;fit(r.querySelector('.big2'),16);return}
   const c=s-p;r.className='cres';
-  r.innerHTML=`<span class="lb">おつり</span><span class="r"><span class="big2">${fmt(c)}<small>ドン</small></span><br><span class="sm">約${fmt(c/rate)}円</span></span>`;
-  if(c){const [rows,left]=breakdown(c);$('cNotes').innerHTML=rows.map(([n,k])=>`<div class="mn" style="--c:${n.c};--c2:${n.c2}"><span>${n.v/1000}k</span><em>×${k}</em></div>`).join('')+(left?`<span class="coin">＋${fmt(left)}ドン（細かいので省かれることも）</span>`:'')}
+  r.innerHTML=`<span class="lb">おつり</span><span class="r"><span class="big2">${fmt(c)}<small>ドン</small></span><span class="sm">約${fmt(c/rate)}円</span></span>`;fit(r.querySelector('.big2'),16);
+  if(c){const [rows,left]=breakdown(c);$('cNotes').innerHTML=rows.map(([n,k])=>`<div class="mn" style="--c:${n.c};--c2:${n.c2}"><span>${n.v/1000}k</span><em>×${fmt(k)}</em></div>`).join('')+(left?`<span class="coin">＋${fmt(left)}ドン（細かいので省かれることも）</span>`:'')}
   else $('cNotes').innerHTML='<span class="coin">ちょうどです。おつりはありません</span>';
 }
 function openChg(){paid=[];$('chg').hidden=false;renderChg()}
@@ -445,6 +452,7 @@ $('rateForm').addEventListener('submit',e=>{e.preventDefault();const how=e.submi
   store.set('dongRate',String(rate));try{dlg.close()}catch(err){dlg.removeAttribute('open')}render();renderPrices();renderBills()});
 
 render();renderPrices();renderBills();renderTalk();
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{render();if(!$('chg').hidden)renderChg()},120)});
 const last=store.get('dongTab');if(last&&$('v-'+last))go(last);
 }
 </script>
